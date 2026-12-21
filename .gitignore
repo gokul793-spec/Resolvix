@@ -1,0 +1,18 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ChromaDB generated data
+agentic-ai/chroma_data/*
+!agentic-ai/chroma_data/.gitkeep
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
