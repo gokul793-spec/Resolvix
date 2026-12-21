@@ -1,0 +1,21 @@
+CUSTOMER SUPPORT BASELINE — ORDER CHANGES AND CANCELLATIONS
+
+Status
+No ShopSphere order-edit, cancellation cutoff, cancellation fee, or post-dispatch
+procedure has been verified. Do not present a demo timeframe or invented business
+term as policy.
+
+Handling a request
+- Ask for the order identifier and check the current order/fulfillment status.
+- Explain that a change or cancellation is a request, not a confirmed action.
+- Refer the request to a human agent or the available order workflow. Confirm a change
+  or cancellation only after the order system records it.
+- If the order has shipped, do not guarantee that it can be stopped or rerouted. Refer
+  the customer to the available carrier/order process and explain only what the
+  verified records show.
+- If a cancellation request cannot be completed, do not imply that a later return is
+  automatically eligible. Check the approved product/order terms and the returns
+  guidance.
+
+Do not invent a processing window, cancellation fee, refund amount, or refund date.
+Never say a refund has been issued unless the payment/order record confirms it.

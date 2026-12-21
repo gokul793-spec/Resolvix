@@ -1,0 +1,30 @@
+INDIA CUSTOMER SUPPORT BASELINE — SHIPPING, DELIVERY, AND TRACKING
+
+Status
+This document is general support guidance, not an approved ShopSphere shipping
+promise. ShopSphere processing times, delivery estimates, fees, carrier arrangements,
+and address-change rules have not been verified. Never invent these terms.
+
+Shipment questions
+- Use the customer's order and carrier records as the source of truth for shipment
+  status. Distinguish an estimate or tracking scan from confirmed receipt.
+- If tracking has not updated, explain that the available record has not changed and
+  refer the case for review when needed. Do not fabricate a new delivery date.
+- For an address-change request, check the order's current fulfillment status and
+  refer it to support. Do not claim a change was made unless the order record confirms
+  it.
+- If a customer reports late, missing, or disputed delivery, acknowledge the issue,
+  check the stated delivery schedule and available tracking, and escalate it to a human
+  agent. Do not promise a refund or replacement before review and confirmation.
+
+Consumer-protection baseline
+The Consumer Protection (E-Commerce) Rules, 2020 address late delivery beyond the
+stated delivery schedule. Rule 6(3) applies to marketplace sellers and Rule 7(4)
+provides a corresponding requirement for inventory e-commerce entities; the
+force-majeure exception applies to the late-delivery provision. These rules do not
+provide a ShopSphere-specific delivery estimate. Do not infer one or decide legal
+applicability in chat.
+
+Source: Consumer Protection (E-Commerce) Rules, 2020, Rules 6(3) and 7(4),
+Department of Consumer Affairs, Government of India:
+https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_0_1732704315.pdf
