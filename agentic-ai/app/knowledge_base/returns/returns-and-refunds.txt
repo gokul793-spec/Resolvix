@@ -1,0 +1,37 @@
+INDIA CUSTOMER SUPPORT BASELINE — RETURNS AND REFUNDS
+
+Status
+This document provides general India-specific consumer-support guidance. It is not
+legal advice and is not an approved ShopSphere return policy. ShopSphere's return
+window, item exclusions, return-shipping charges, refund method, and processing times
+have not been verified. Never invent or promise those business terms.
+
+Consumer-protection baseline
+The Consumer Protection (E-Commerce) Rules, 2020 address goods and services that are
+defective, deficient, spurious, or not of the characteristics or features advertised
+or agreed to. For marketplace sellers, Rule 6(3) says a seller must not refuse to take
+back such goods or refuse a refund of consideration paid. Rule 6(3) also covers late
+delivery beyond the stated delivery schedule, except where the delay is due to force
+majeure. Rule 7(4) sets a corresponding requirement for inventory e-commerce entities.
+The exact rule and outcome depend on the transaction and applicable law; do not make a
+legal determination in chat.
+
+Handling a request
+1. Acknowledge the customer's concern and collect only the order identifier and
+   information needed to understand the issue.
+2. Check the order, item listing, delivery status, and available return/refund records.
+3. If the customer reports one of the conditions above, or disputes eligibility, refer
+   the case to a human support agent for review. Do not reject it based solely on a
+   supposed general return window or an unverified exclusion.
+4. For change-of-mind requests or other situations not covered by the stated
+   statutory baseline, check the approved product/order terms. No universal return
+   window or automatic refund promise is configured here.
+5. Say a return or refund is approved, initiated, or completed only when the relevant
+   order/payment record confirms that exact status.
+
+Do not state a refund amount, method, return address, shipping charge, or processing
+time unless it is confirmed in an approved policy or the customer's order record.
+
+Source: Consumer Protection (E-Commerce) Rules, 2020, Rules 6(3) and 7(4),
+Department of Consumer Affairs, Government of India:
+https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_0_1732704315.pdf

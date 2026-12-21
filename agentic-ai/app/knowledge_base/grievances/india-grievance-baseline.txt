@@ -1,0 +1,30 @@
+INDIA CUSTOMER SUPPORT BASELINE — CONSUMER GRIEVANCES
+
+Status
+This document records a general statutory baseline, not ShopSphere's configured
+grievance contact details or a legal opinion. ShopSphere's designated grievance
+officer, name, contact information, and internal escalation workflow have not been
+verified. Never invent them.
+
+Grievance handling
+The Consumer Protection (E-Commerce) Rules, 2020, Rule 4(5), requires an e-commerce
+entity to ensure its grievance officer acknowledges receipt of a consumer complaint
+within forty-eight hours and redresses it within one month from receipt. This is a
+statutory grievance-handling requirement, not a promise that an individual issue will
+be resolved in the customer's preferred way or that a refund will be approved.
+
+When a customer raises a grievance:
+- Acknowledge the issue and preserve the conversation/order context.
+- Create or link a support ticket only with the customer's consent where the chat
+  workflow requests consent.
+- Route the matter to a human support agent using the configured staff workflow.
+- Do not claim that a statutory acknowledgment or resolution deadline has been met
+  unless the relevant records confirm it.
+- If asked for the grievance officer's name or contact details, provide them only
+  from an approved, configured source. If unavailable, state that the contact details
+  are not available in the support system and escalate; do not make up an address,
+  phone number, or email.
+
+Source: Consumer Protection (E-Commerce) Rules, 2020, Rule 4(5), Department of
+Consumer Affairs, Government of India:
+https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_0_1732704315.pdf

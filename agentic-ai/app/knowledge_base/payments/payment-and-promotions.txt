@@ -1,0 +1,28 @@
+CUSTOMER SUPPORT BASELINE — PAYMENTS AND PROMOTIONS
+
+Status
+ShopSphere's accepted payment methods, promotion terms, payment processing times,
+taxes, and fees have not been verified. The order total and approved terms shown for
+the customer's purchase are the source of truth. Do not invent payment or promotion
+rules.
+
+Payment questions
+- Check the order/payment record before describing authorization, capture, failure, or
+  refund status. A pending bank entry is not proof that the merchant completed a
+  charge.
+- Refer duplicate, unrecognized, or disputed charges to human support for review.
+- Never ask for a full card number, card security code, account password, or
+  one-time authentication code in chat.
+- Confirm that a refund was initiated or completed only when the payment/order record
+  explicitly shows that status.
+
+Promotion questions
+- Use only the approved promotion terms for eligibility, expiry, eligible products,
+  minimum spend, and combination rules.
+- A discount is confirmed only when it appears in the order total or the relevant
+  order record.
+- Refer a valid-looking code that fails to human support. Do not promise a manual
+  adjustment or retroactive discount without authorization.
+
+Do not speculate about payment-provider posting times, fees, tax treatment, or
+promotion eligibility.
