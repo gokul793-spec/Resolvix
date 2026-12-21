@@ -1,0 +1,40 @@
+DEMO POLICY — PROPOSED TERMS FOR FICTIONAL SHOPSPHERE
+Status: Illustrative development content only; not approved for real customer use.
+
+RETURNS AND REFUNDS
+
+Scope
+This proposed demo policy describes a general merchandise return process. Product-
+specific terms and any applicable consumer rights take precedence. If the applicable
+terms are not available, refer the customer to human support rather than infer an
+exception.
+
+Eligibility
+For this demo, a customer may request a return within 30 calendar days after delivery.
+Items should be unused and in their original condition, with included parts and
+packaging where practical. Items marked final sale, personalized items, and items that
+cannot reasonably be returned for hygiene or safety reasons may be excluded. These
+exclusions must be verified against the actual product listing and applicable rules
+before being applied.
+
+Starting a return
+The customer should contact ShopSphere support with the order details to request a
+return. A request is not an approval. Support must verify the item, purchase date, and
+applicable terms before confirming eligibility or issuing return instructions.
+
+Refunds
+If an eligible return is received and approved, the proposed demo processing target is
+five to ten business days for ShopSphere to initiate a refund to the original payment
+method. The payment provider or bank may take additional time to post it. This is a
+target, not a guarantee. Do not say a refund was approved, initiated, or completed
+unless the order or payment system confirms that exact status.
+
+Return shipping
+Return-shipping responsibility must be confirmed from the applicable product and
+order terms before advising the customer. Do not invent a shipping charge or promise
+free return shipping.
+
+Escalation
+Refer disputed eligibility, exceptions, missing return records, or unclear product
+terms to human support. Do not infer legal rights or deny a customer request based
+only on this general demo policy.

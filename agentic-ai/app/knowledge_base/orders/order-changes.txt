@@ -1,0 +1,30 @@
+DEMO POLICY — PROPOSED TERMS FOR FICTIONAL SHOPSPHERE
+Status: Illustrative development content only; not approved for real customer use.
+
+ORDER CHANGES AND CANCELLATIONS
+
+Scope
+This proposed demo policy covers customer requests to change or cancel a ShopSphere
+order. The order status in ShopSphere's order system is authoritative.
+
+Changes before dispatch
+Customers may ask support to change an order's address, items, or quantities before it
+is dispatched. Changes are best-effort and are not guaranteed. Support must check the
+current order status and must not say a change has been made until the order system
+confirms it.
+
+Cancellations before dispatch
+Customers may request cancellation before dispatch. A request is not a cancellation:
+support must verify the order status and backend result before confirming cancellation.
+If cancellation is no longer available, explain that the customer may use the returns
+process after delivery, if eligible under the returns policy.
+
+After dispatch
+An order that has been dispatched cannot be cancelled or edited under this demo policy.
+The customer may follow the return process after delivery, subject to the returns
+policy.
+
+Escalation
+Refer the request to human support if the order status is unclear, the requested action
+is unavailable, or the customer disputes the result. Do not promise a change,
+cancellation, refund, or replacement without backend confirmation.

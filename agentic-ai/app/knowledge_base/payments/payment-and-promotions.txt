@@ -1,0 +1,29 @@
+DEMO POLICY — PROPOSED TERMS FOR FICTIONAL SHOPSPHERE
+Status: Illustrative development content only; not approved for real customer use.
+
+PAYMENTS AND PROMOTIONS
+
+Payment methods and order total
+Available payment methods and the order total shown at checkout are authoritative for
+that purchase. The final total may include applicable taxes, delivery charges, or
+discounts shown before the customer places the order. Do not invent accepted payment
+methods, fees, or tax treatment.
+
+Payment status
+Payment authorization, capture, and refund status must be checked in the payment or
+order system. A pending bank or card entry may not have the same status as a completed
+charge. Do not tell a customer that a payment or refund succeeded unless the backend
+confirms it. Never request a full card number, security code, password, or one-time
+authentication code in chat.
+
+Promotion codes
+Promotion eligibility, expiry, eligible products, minimum spend, and combination rules
+are those shown in the promotion's approved terms at checkout. A code is not guaranteed
+to apply until the checkout total reflects it. If a valid-looking code fails, ask
+support to review the promotion terms and order; do not promise a price adjustment or
+retroactive discount.
+
+Disputes
+For duplicate, unrecognized, or disputed charges, refer the customer to human support
+to review the order and payment records. Do not request sensitive payment credentials
+or claim a charge has been reversed without backend confirmation.

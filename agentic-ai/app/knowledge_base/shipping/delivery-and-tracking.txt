@@ -1,0 +1,33 @@
+DEMO POLICY — PROPOSED TERMS FOR FICTIONAL SHOPSPHERE
+Status: Illustrative development content only; not approved for real customer use.
+
+SHIPPING, DELIVERY, AND TRACKING
+
+Scope
+This proposed demo policy covers order processing, tracking, and delivery questions.
+The order record and carrier tracking are the sources of truth for an individual
+shipment.
+
+Processing and estimates
+ShopSphere aims to prepare an order within one to three business days after order
+confirmation. This is an estimate, not a guarantee. Carrier delivery dates and tracking
+events are estimates supplied by the carrier and may change.
+
+Tracking
+Customers can use the tracking link or tracking number supplied for their order. If
+tracking has not updated, explain that carrier updates may be delayed and check the
+latest available carrier information before making a shipment-specific claim.
+
+Address changes
+Customers should contact support promptly to request an address correction. A request
+can only be attempted before dispatch and is not guaranteed. Do not claim the address
+was changed unless the order system confirms it. After dispatch, direct the customer to
+the carrier where available; do not guarantee that the carrier can reroute a parcel.
+
+Late or missing delivery
+If an order is past its latest estimated delivery date, ask the customer to check the
+tracking details and contact support for a shipment review. A delivered scan that the
+customer disputes, or a shipment with no useful tracking update, requires human review.
+Do not treat a carrier estimate or scan as proof that the customer received the parcel.
+Do not promise a refund or replacement before the case is reviewed and the backend
+confirms the outcome.

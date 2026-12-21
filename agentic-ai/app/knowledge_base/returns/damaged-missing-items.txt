@@ -1,0 +1,32 @@
+DEMO POLICY — PROPOSED TERMS FOR FICTIONAL SHOPSPHERE
+Status: Illustrative development content only; not approved for real customer use.
+
+DAMAGED, INCORRECT, OR MISSING ITEMS
+
+Scope
+This proposed demo policy covers reports of items damaged in transit, an incorrect
+item, or an item missing from a delivered order. It does not determine legal rights or
+replace product-specific terms.
+
+Reporting a problem
+Customers should contact support as soon as reasonably possible and provide the order
+number, a description of the issue, and photos if they are available and safe to take.
+For this demo, ShopSphere asks customers to report the issue within seven calendar
+days of delivery so support can investigate promptly. A late report must not
+automatically be denied; refer it to human support for review.
+
+Review
+Support should compare the report with the order contents, fulfillment record, and
+available delivery information. Do not require a customer to provide information that
+is not necessary to review the case. Do not treat a delivery scan by itself as proof
+that every item was received.
+
+Possible resolution
+After review, ShopSphere may offer an appropriate next step under the applicable
+product terms and law. A refund or replacement is not automatic and must not be
+promised until approved and confirmed in the relevant backend system.
+
+Escalation
+Escalate disputed delivery, repeat incidents, safety concerns, unavailable order
+records, or any unclear case to human support. Never instruct a customer to use or
+consume an item that may be unsafe.
