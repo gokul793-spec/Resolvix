@@ -32,6 +32,9 @@ async def process_message(
     *,
     history: list[dict[str, str]] | None = None,
     order_lookup: Callable[[str, str], dict[str, object] | None] | None = None,
+    ticket_lookup: Callable[
+        [str, str | None], dict[str, object] | None
+    ] | None = None,
 ) -> dict[str, Any]:
     started_at = perf_counter()
     api_key = settings.gemini_api_key.get_secret_value()
@@ -41,6 +44,7 @@ async def process_message(
             "reply": "AI support is unavailable right now. Would you like me to create a support ticket for a specialist?",
             "intent": "service_unavailable",
             "category": "support",
+            "issue_type": "other",
             "priority": "medium",
             "confidence": 0,
             "resolved": False,
@@ -49,6 +53,7 @@ async def process_message(
             "escalation_reasons": ["AI service is unavailable"],
             "sources": [],
             "source_details": [],
+            "ticket_lookup_status": "not_requested",
             "unavailable": True,
             "agent_activity": [{
                 "step": "next_step",
@@ -64,6 +69,7 @@ async def process_message(
             message,
             history=history,
             order_lookup=order_lookup,
+            ticket_lookup=ticket_lookup,
             api_key=api_key,
             model=settings.gemini_model,
         )
@@ -82,6 +88,7 @@ async def process_message(
             "reply": "AI support is temporarily unavailable. Your message has been saved. Would you like me to create a support ticket for a specialist?",
             "intent": "service_unavailable",
             "category": "support",
+            "issue_type": "other",
             "priority": "medium",
             "confidence": 0,
             "resolved": False,
@@ -90,6 +97,7 @@ async def process_message(
             "escalation_reasons": ["AI service is unavailable"],
             "sources": [],
             "source_details": [],
+            "ticket_lookup_status": "not_requested",
             "unavailable": True,
             "agent_activity": [{
                 "step": "next_step",

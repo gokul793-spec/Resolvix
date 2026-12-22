@@ -17,6 +17,7 @@ class TicketCreate(BaseModel):
     category: str = "general"
     priority: Literal["Low", "Medium", "High", "Critical"] = "Medium"
     conversation_id: Optional[str] = None
+    assistant_message_id: Optional[str] = None
 
 
 class TicketUpdate(BaseModel):

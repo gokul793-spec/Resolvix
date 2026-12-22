@@ -77,7 +77,7 @@ Terminal 1:
 
 ```powers
 Set-Location backend
-python -m uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.main:app --reload --reload-dir app --reload-dir ../agentic-ai/app --port 8000
 ```
 
 Terminal 2:
@@ -116,13 +116,17 @@ The customer support chat calls FastAPI `POST /api/chat/message`. FastAPI invoke
 the integrated LangGraph complaint workflow, which classifies the message, retrieves
 ShopSphere policy excerpts from ChromaDB, drafts and evaluates a grounded reply, and
 returns sources and ticket/escalation recommendations. It uses recent owned conversation
-messages for follow-ups and can perform a read-only lookup of a customer's own
+messages and issue summaries for follow-ups, checks ticket status for the signed-in
+customer, and can perform a read-only lookup of a customer's own
 `orders/{order_id}` document. No order records are currently seeded, so order status
 cannot be verified until that collection is populated using the documented schema.
+Opening the chat starts a fresh conversation; earlier conversations remain available in
+the customer's conversation history.
 The workflow asks for an order number before looking up an order, keeps a concise case
 summary, and returns a user-safe activity trace for order checks, policy evidence,
-response review, and next steps. It does not expose private model reasoning or perform
-unconfirmed order changes.
+response review, and next steps. AI-recommended tickets require a separate customer
+confirmation; the backend derives ticket context from the persisted recommendation.
+It does not expose private model reasoning or perform unconfirmed order changes.
 No separate AI service URL is needed. Configure `GEMINI_API_KEY` in `backend/.env`;
 without it or when the AI service fails, the chat offers a human-support ticket and still
 waits for the customer's explicit confirmation before creating it. Customers can rate

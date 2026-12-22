@@ -566,81 +566,31 @@ function SupportChat() {
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState("");
   const [consentTicket,setConsentTicket]=useState(null);
+  const [creatingTicket,setCreatingTicket]=useState(false);
   const [savingFeedbackId,setSavingFeedbackId]=useState("");
-  const conversationStorageKey = user?.uid
-    ? `shopsphere-chat-conversation:${user.uid}`
-    : null;
 
   useEffect(() => {
-    if (!user?.uid || role !== "customer") {
-      setConversationId("");
-      setMessages([]);
-      return;
-    }
-
-    const storageKey = `shopsphere-chat-conversation:${user.uid}`;
-    const savedConversationId = sessionStorage.getItem(storageKey);
-    if (!savedConversationId) {
-      setConversationId("");
-      setMessages([]);
-      return;
-    }
-
-    let active = true;
-    setConversationId(savedConversationId);
-    api.get(`/api/chat/conversations/${savedConversationId}`)
-      .then(response => {
-        if (!active) return;
-        if (!response.data.conversation) {
-          sessionStorage.removeItem(storageKey);
-          setConversationId("");
-          setMessages([]);
-          return;
-        }
-        setNotice("");
-        setMessages((response.data.messages || []).map(message => ({
-          message_id: message.message_id,
-          sender: message.sender,
-          message: message.message,
-          timestamp: message.timestamp,
-          sources: message.sources || [],
-          source_details: message.source_details || [],
-          issue_summary: message.issue_summary || "",
-          requested_outcome: message.requested_outcome || "",
-          clarification_needed: Boolean(message.clarification_needed),
-          agent_activity: message.agent_activity || [],
-          feedback: message.feedback || "",
-        })));
-      })
-      .catch(() => {
-        if (active) setNotice("Your previous conversation could not be loaded. You can still send a new message.");
-      });
-    return () => {
-      active = false;
-    };
+    setConversationId("");
+    setMessages([]);
+    setConsentTicket(null);
+    setText("");
+    setNotice("");
   }, [user?.uid, role]);
-
-  useEffect(() => {
-    if (conversationStorageKey && conversationId) {
-      sessionStorage.setItem(conversationStorageKey, conversationId);
-    }
-  }, [conversationStorageKey, conversationId]);
 
   async function send(e) {
     e.preventDefault();
     if (!canChat || !text.trim() || sending) return;
     setSending(true);
+    const continuedWithoutConsent = Boolean(consentTicket);
+    setConsentTicket(null);
+    setNotice(continuedWithoutConsent
+      ? "You continued without creating the previously suggested ticket."
+      : "");
     const outgoing = text.trim();
     setText("");
     setMessages(m => [...m, { sender: "customer", message: outgoing, timestamp: new Date().toISOString() }]);
     try {
       const response = await api.post("/api/chat/message", { conversation_id: conversationId || null, message: outgoing });
-      if (user?.uid) {
-        sessionStorage.setItem(
-          `shopsphere-chat-conversation:${user.uid}`,
-          response.data.conversation_id,
-        );
-      }
       setConversationId(response.data.conversation_id);
       setMessages(m => [...m, {
         message_id: response.data.assistant_message_id,
@@ -650,23 +600,32 @@ function SupportChat() {
         sources: response.data.sources,
         source_details: response.data.source_details || [],
         issue_summary: response.data.issue_summary || "",
+        issue_type: response.data.issue_type || "other",
         requested_outcome: response.data.requested_outcome || "",
         clarification_needed: Boolean(response.data.clarification_needed),
+        verified_order_id: response.data.verified_order_id || null,
         agent_activity: response.data.agent_activity || [],
         feedback: "",
       }]);
-      if (response.data.ticket) setNotice(response.data.ticket.duplicate?"An existing support ticket for this conversation was retained.":`Support ticket ${response.data.ticket.ticket_id.slice(0, 8)} was created.`);
+      if (response.data.ticket) setNotice(
+        response.data.ticket.duplicate
+          ? `Existing support ticket ${response.data.ticket.ticket_id} already covers this complaint.`
+          : `Support ticket ${response.data.ticket.ticket_id} was created.`,
+      );
       else if (response.data.consent_required) {
         setConsentTicket({
           conversation_id: response.data.conversation_id,
-          subject: outgoing.slice(0,200),
+          assistant_message_id: response.data.assistant_message_id,
+          subject: response.data.issue_summary || outgoing.slice(0,200),
           description: outgoing,
-          category: response.data.category||"general",
+          category: response.data.issue_type || response.data.category || "general",
           priority: String(response.data.priority||"Medium").replace(/^./, c=>c.toUpperCase()),
         });
         setNotice("The AI recommends a support ticket. Please confirm below.");
       }
       else if (response.data.needs_escalation) setNotice("Your request was marked for human escalation.");
+      else if (continuedWithoutConsent) setNotice("You continued without creating the previously suggested ticket.");
+      else setNotice("");
     } catch {
       setMessages(m => [...m, { sender: "assistant", message: "We could not reach support at this time. Please try again.", timestamp: new Date().toISOString() }]);
     } finally {
@@ -693,17 +652,20 @@ function SupportChat() {
   }
 
   async function confirmTicket() {
-    if (!consentTicket) return;
+    if (!consentTicket || creatingTicket) return;
+    setCreatingTicket(true);
     try {
       const response = await api.post("/api/tickets", consentTicket);
       setNotice(
         response.data.duplicate
-          ? "An existing ticket for this conversation was retained."
-          : `Support ticket ${response.data.ticket_id.slice(0, 8)} was created.`,
+          ? `Existing support ticket ${response.data.ticket_id} was retained.`
+          : `Support ticket ${response.data.ticket_id} was created.`,
       );
       setConsentTicket(null);
     } catch {
       setNotice("We could not create the ticket. Please try again.");
+    } finally {
+      setCreatingTicket(false);
     }
   }
   return (
@@ -730,13 +692,15 @@ function SupportChat() {
           )}
           {consentTicket && (
             <div className="ticket-consent">
-              <span>Create a support ticket for this complaint?</span>
+              <span>Create a support ticket for: {consentTicket.subject}?</span>
               <div>
-                <button onClick={confirmTicket}>Create ticket</button>
+                <button onClick={confirmTicket} disabled={creatingTicket}>
+                  {creatingTicket ? "Creating..." : "Create ticket"}
+                </button>
                 <button onClick={() => {
                   setConsentTicket(null);
-                  setNotice("Ticket creation cancelled.");
-                }}>Not now</button>
+                  setNotice("Ticket creation cancelled. You can continue chatting.");
+                }} disabled={creatingTicket}>Not now</button>
               </div>
             </div>
           )}

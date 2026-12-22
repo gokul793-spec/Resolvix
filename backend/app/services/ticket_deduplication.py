@@ -16,7 +16,11 @@ def find_active_ticket(db, customer_id: str, conversation_id: str, complaint: st
         ):
             continue
         existing_complaint = normalize_complaint(
-            ticket.get("description") or ticket.get("subject") or ""
+            ticket.get("complaint_key")
+            or ticket.get("ai_summary")
+            or ticket.get("description")
+            or ticket.get("subject")
+            or ""
         )
         if existing_complaint == normalized_complaint:
             ticket["ticket_id"] = snapshot.id

@@ -25,6 +25,7 @@ from app import dependencies
 from app.schemas import CustomerUpdate
 from app.services import ai_service
 from app.services.order_lookup import lookup_customer_order
+from app.services.ticket_lookup import lookup_customer_ticket
 
 
 client = TestClient(app)
@@ -75,6 +76,9 @@ def test_vite_origins_are_allowed_by_cors(origin):
 
 def test_duplicate_ticket_prevention():
     user = {"uid": "customer-1", "role": "customer", "email": "customer@example.com"}
+    memory_store.collection("conversations").document("conversation-1").set({
+        "customer_id": "customer-1",
+    })
     payload = TicketCreate(
         subject="Damaged delivery",
         description="The item arrived damaged",
@@ -89,6 +93,9 @@ def test_duplicate_ticket_prevention():
 
 def test_distinct_complaints_in_one_conversation_create_separate_tickets():
     user = {"uid": "customer-1", "role": "customer", "email": "customer@example.com"}
+    memory_store.collection("conversations").document("conversation-1").set({
+        "customer_id": "customer-1",
+    })
     first = create_ticket(TicketCreate(
         subject="Damaged delivery",
         description="The item arrived damaged",
@@ -103,6 +110,84 @@ def test_distinct_complaints_in_one_conversation_create_separate_tickets():
     ), user)
     assert first["ticket_id"] != second["ticket_id"]
     assert len(memory_store.data["tickets"]) == 2
+
+
+def test_ai_ticket_consent_uses_server_verified_recommendation_context():
+    user = {"uid": "customer-1", "role": "customer"}
+    conversation_id = "consented-conversation"
+    assistant_id = "recommendation-1"
+    memory_store.collection("conversations").document(conversation_id).set({
+        "customer_id": user["uid"],
+    })
+    memory_store.collection("messages").document("customer-message-1").set({
+        "sender": "customer",
+        "customer_id": user["uid"],
+        "conversation_id": conversation_id,
+        "message": "My payment was deducted but no order was created.",
+    })
+    memory_store.collection("messages").document(assistant_id).set({
+        "sender": "assistant",
+        "customer_id": user["uid"],
+        "conversation_id": conversation_id,
+        "needs_ticket": True,
+        "triggering_customer_message_id": "customer-message-1",
+        "issue_summary": "Your payment was deducted but no order was created.",
+        "issue_type": "payment_failure",
+        "priority": "critical",
+        "verified_order_id": None,
+    })
+
+    ticket = create_ticket(TicketCreate(
+        subject="Payment issue",
+        description="My payment was deducted but no order was created.",
+        conversation_id=conversation_id,
+        assistant_message_id=assistant_id,
+    ), user)
+
+    assert ticket["category"] == "payment_failure"
+    assert ticket["priority"] == "Critical"
+    assert ticket["ai_summary"] == "Your payment was deducted but no order was created."
+    assert ticket["order_id"] is None
+    assert "Customer message: My payment was deducted" in ticket["description"]
+
+    with pytest.raises(HTTPException) as error:
+        create_ticket(TicketCreate(
+            subject="Payment issue",
+            description="Complaint",
+            conversation_id=conversation_id,
+            assistant_message_id=assistant_id,
+        ), {"uid": "other-customer", "role": "customer"})
+    assert error.value.status_code == 404
+
+
+def test_ticket_lookup_returns_only_customer_owned_records():
+    memory_store.collection("tickets").document("owned-ticket").set({
+        "ticket_id": "owned-ticket",
+        "customer_id": "customer-1",
+        "status": "In Progress",
+        "subject": "Payment issue",
+        "internal_note": "must not be returned",
+        "updated_at": "2026-01-02T10:00:00Z",
+    })
+    memory_store.collection("tickets").document("other-ticket").set({
+        "ticket_id": "other-ticket",
+        "customer_id": "customer-2",
+        "status": "Open",
+        "updated_at": "2026-01-03T10:00:00Z",
+    })
+
+    owned = lookup_customer_ticket(memory_store, "customer-1", "owned-ticket")
+    foreign = lookup_customer_ticket(memory_store, "customer-1", "other-ticket")
+    latest = lookup_customer_ticket(memory_store, "customer-1")
+
+    assert owned == {
+        "ticket_id": "owned-ticket",
+        "subject": "Payment issue",
+        "status": "In Progress",
+        "updated_at": "2026-01-02T10:00:00Z",
+    }
+    assert foreign is None
+    assert latest["ticket_id"] == "owned-ticket"
 
 
 def test_ticket_note_history_is_persisted_and_chronological():
@@ -270,6 +355,9 @@ def test_chat_passes_owned_recent_history_and_secure_order_tool(monkeypatch):
         "sender": "assistant",
         "message": "I can check the order status.",
         "timestamp": "2026-01-01T10:01:00Z",
+        "issue_type": "order_tracking",
+        "category": "shipping",
+        "issue_summary": "You want to check your delivery status.",
     })
     messages.document("other-customer").set({
         "conversation_id": conversation_id,
@@ -283,6 +371,16 @@ def test_chat_passes_owned_recent_history_and_secure_order_tool(monkeypatch):
         "customer_id": "context-customer",
         "status": "In transit",
     })
+    memory_store.collection("tickets").document("owned-ticket").set({
+        "customer_id": "context-customer",
+        "subject": "Delivery status",
+        "status": "Open",
+    })
+    memory_store.collection("tickets").document("foreign-ticket").set({
+        "customer_id": "someone-else",
+        "subject": "Private ticket",
+        "status": "Open",
+    })
     captured = {}
 
     async def fake_process_message(customer_id, passed_conversation_id, message, **kwargs):
@@ -290,6 +388,9 @@ def test_chat_passes_owned_recent_history_and_secure_order_tool(monkeypatch):
         lookup = kwargs["order_lookup"]
         captured["order"] = lookup(customer_id, "ORDER-123")
         captured["foreign_order"] = lookup("other-customer", "ORDER-123")
+        ticket_lookup = kwargs["ticket_lookup"]
+        captured["ticket"] = ticket_lookup(customer_id, "owned-ticket")
+        captured["foreign_ticket"] = ticket_lookup(customer_id, "foreign-ticket")
         return {
             "reply": "The order record shows it is in transit.",
             "intent": "delivery_status",
@@ -324,13 +425,21 @@ def test_chat_passes_owned_recent_history_and_secure_order_tool(monkeypatch):
     assert response.status_code == 200
     assert captured["history"] == [
         {"sender": "customer", "message": "My order is ORDER-123."},
-        {"sender": "assistant", "message": "I can check the order status."},
+        {
+            "sender": "assistant",
+            "message": "I can check the order status.",
+            "issue_type": "order_tracking",
+            "category": "shipping",
+            "issue_summary": "You want to check your delivery status.",
+        },
     ]
     assert captured["order"] == {
         "order_id": "ORDER-123",
         "status": "In transit",
     }
     assert captured["foreign_order"] is None
+    assert captured["ticket"]["status"] == "Open"
+    assert captured["foreign_ticket"] is None
     assert response.json()["order_lookup_status"] == "verified"
     saved_assistant = [
         item.to_dict()
@@ -476,6 +585,9 @@ def test_staff_conversation_history_is_ordered_and_links_tickets():
 
 def test_duplicate_complaint_matching_ignores_case_and_extra_whitespace():
     user = {"uid": "customer-1", "role": "customer", "email": "customer@example.com"}
+    memory_store.collection("conversations").document("conversation-1").set({
+        "customer_id": "customer-1",
+    })
     payload = TicketCreate(
         subject="Damaged delivery",
         description="The item arrived damaged",
@@ -619,6 +731,11 @@ def test_chat_recommends_ticket_but_waits_for_customer_consent(monkeypatch):
 
     async def fake_process_message(customer_id, conversation_id, message, **kwargs):
         calls.append((customer_id, conversation_id, message))
+        issue_summary = (
+            "The package arrived without its charger."
+            if "charger" in message.lower()
+            else "The delivery arrived damaged."
+        )
         return {
             "reply": "A support specialist should review this complaint.",
             "intent": "damaged_item",
@@ -629,7 +746,7 @@ def test_chat_recommends_ticket_but_waits_for_customer_consent(monkeypatch):
             "needs_ticket": True,
             "needs_escalation": True,
             "sources": ["damaged-missing-items.txt: returns"],
-            "issue_summary": "The delivery arrived damaged.",
+            "issue_summary": issue_summary,
             "requested_outcome": "A replacement",
             "agent_activity": [{
                 "step": "next_step",
@@ -676,6 +793,7 @@ def test_chat_recommends_ticket_but_waits_for_customer_consent(monkeypatch):
             "category": "returns",
             "priority": "High",
             "conversation_id": result["conversation_id"],
+            "assistant_message_id": result["assistant_message_id"],
         }
         created = client.post("/api/tickets", json=consent)
         assert created.status_code == 200

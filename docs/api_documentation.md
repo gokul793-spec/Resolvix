@@ -23,16 +23,22 @@ Send `Authorization: Bearer <Firebase ID token>`.
 `POST /api/chat/message` runs the integrated complaint workflow when `GEMINI_API_KEY`
 is configured. Its structured response includes policy sources and a `consent_required`
 flag when a ticket is recommended. Ticket creation remains a separate explicit,
-authenticated `POST /api/tickets` request. The workflow receives up to ten recent,
-customer-owned messages for context. It may read an order only when the authenticated
-customer owns the matching `orders/{order_id}` document; it does not change order data.
-No live order documents are currently seeded. Feedback accepts `helpful` or `not_helpful`
-for an assistant message owned by the authenticated customer. The response and persisted
-assistant message include a concise `agent_activity` list, an issue summary, requested
-outcome when stated, and clarification status. Activity describes completed checks and
-next steps; it does not expose private model reasoning. An order-specific request without
-an order number returns `order_lookup_status: "identifier_required"` and asks for that
-detail without recommending a ticket unless a separate escalation condition applies.
+authenticated `POST /api/tickets` request. For an AI-recommended ticket, send the returned
+`conversation_id` and `assistant_message_id`; the backend verifies the recommendation
+belongs to the customer and derives its issue summary, category, priority, and verified
+order ID from persisted server data. The workflow receives up to twenty recent,
+customer-owned messages and their issue summaries for context. It may read an order only
+when the authenticated customer owns the matching `orders/{order_id}` document; it does
+not change order data. It can report the authenticated customer's explicitly named
+ticket, or their most recently updated ticket when no ID is supplied. No live order
+documents are currently seeded. Feedback accepts `helpful` or `not_helpful` for an
+assistant message owned by the authenticated customer. The response and persisted
+assistant message include a concise `agent_activity` list, issue type and summary,
+requested outcome when stated, and clarification status. Activity describes completed
+checks and next steps; it does not expose private model reasoning. An order-specific
+request without an order number returns `order_lookup_status: "identifier_required"` and
+asks for that detail without recommending a ticket unless a separate escalation
+condition applies.
 
 ## Staff
 - `GET /api/admin/me`

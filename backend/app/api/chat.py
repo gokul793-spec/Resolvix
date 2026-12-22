@@ -7,9 +7,10 @@ from app.schemas import ChatFeedback, ChatRequest
 from app.services.ai_service import process_message
 from app.services.order_lookup import lookup_customer_order
 from app.services.ticket_deduplication import find_active_ticket
+from app.services.ticket_lookup import lookup_customer_ticket
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
-_MAX_AI_HISTORY_MESSAGES = 10
+_MAX_AI_HISTORY_MESSAGES = 20
 _MAX_AI_HISTORY_MESSAGE_CHARS = 1500
 
 
@@ -28,15 +29,25 @@ def _recent_customer_history(conversation_id: str, customer_id: str):
             "sender": item["sender"],
             "message": item["message"],
             "timestamp": item.get("timestamp", ""),
+            "issue_type": item.get("issue_type", ""),
+            "category": item.get("category", ""),
+            "issue_summary": item.get("issue_summary", ""),
         })
     messages.sort(key=lambda item: item["timestamp"])
-    return [
-        {
+    history = []
+    for item in messages[-_MAX_AI_HISTORY_MESSAGES:]:
+        entry = {
             "sender": item["sender"],
             "message": item["message"][:_MAX_AI_HISTORY_MESSAGE_CHARS],
         }
-        for item in messages[-_MAX_AI_HISTORY_MESSAGES:]
-    ]
+        if item["issue_summary"]:
+            entry.update({
+                "issue_type": item["issue_type"],
+                "category": item["category"],
+                "issue_summary": item["issue_summary"],
+            })
+        history.append(entry)
+    return history
 
 
 @router.post("/conversations")
@@ -117,6 +128,7 @@ async def send_message(payload: ChatRequest, user=Depends(require_customer)):
             "reply": "AI policy answering is currently disabled. Please create a support ticket for assistance.",
             "intent": "policy_disabled",
             "category": "support",
+            "issue_type": "other",
             "priority": "medium",
             "confidence": 0,
             "resolved": False,
@@ -124,6 +136,8 @@ async def send_message(payload: ChatRequest, user=Depends(require_customer)):
             "needs_escalation": True,
             "escalation_reasons": ["AI policy answering is disabled"],
             "sources": [],
+            "ticket_lookup_status": "not_requested",
+            "missing_information": [],
             "agent_activity": [{
                 "step": "next_step",
                 "status": "needs_human",
@@ -141,6 +155,9 @@ async def send_message(payload: ChatRequest, user=Depends(require_customer)):
             order_lookup=lambda customer_id, order_id: lookup_customer_order(
                 db, customer_id, order_id
             ),
+            ticket_lookup=lambda customer_id, ticket_id: lookup_customer_ticket(
+                db, customer_id, ticket_id
+            ),
         )
         if not ai_settings.get("resolution_suggestions_enabled", True):
             ai["resolved"] = False
@@ -153,7 +170,10 @@ async def send_message(payload: ChatRequest, user=Depends(require_customer)):
     existing_ticket = None
     if ai.get("needs_ticket"):
         existing_ticket = find_active_ticket(
-            db, user["uid"], conversation_id, payload.message
+            db,
+            user["uid"],
+            conversation_id,
+            ai.get("issue_summary") or payload.message,
         )
         if existing_ticket:
             for step in ai.get("agent_activity", []):
@@ -186,6 +206,7 @@ async def send_message(payload: ChatRequest, user=Depends(require_customer)):
         "timestamp": now_iso(),
         "intent": ai.get("intent"),
         "category": ai.get("category"),
+        "issue_type": ai.get("issue_type"),
         "priority": ai.get("priority"),
         "confidence": ai.get("confidence"),
         "sources": ai.get("sources", []),
@@ -194,12 +215,16 @@ async def send_message(payload: ChatRequest, user=Depends(require_customer)):
         "needs_escalation": ai.get("needs_escalation", False),
         "escalation_reasons": ai.get("escalation_reasons", []),
         "order_lookup_status": ai.get("order_lookup_status", "not_requested"),
+        "ticket_lookup_status": ai.get("ticket_lookup_status", "not_requested"),
+        "verified_order_id": ai.get("verified_order_id"),
+        "missing_information": ai.get("missing_information", []),
         "latency_ms": ai.get("latency_ms"),
         "issue_summary": ai.get("issue_summary", ""),
         "requested_outcome": ai.get("requested_outcome"),
         "clarification_needed": ai.get("clarification_needed", False),
         "clarification_question": ai.get("clarification_question"),
         "agent_activity": ai.get("agent_activity", []),
+        "triggering_customer_message_id": customer_message_id,
     })
     db.collection("conversations").document(conversation_id).set({
         "updated_at": now_iso()
@@ -210,6 +235,7 @@ async def send_message(payload: ChatRequest, user=Depends(require_customer)):
         "reply": ai["reply"],
         "intent": ai.get("intent"),
         "category": ai.get("category"),
+        "issue_type": ai.get("issue_type"),
         "priority": ai.get("priority"),
         "confidence": ai.get("confidence"),
         "resolved": ai.get("resolved", False),
@@ -219,6 +245,9 @@ async def send_message(payload: ChatRequest, user=Depends(require_customer)):
         "sources": ai.get("sources", []),
         "source_details": ai.get("source_details", []),
         "order_lookup_status": ai.get("order_lookup_status", "not_requested"),
+        "ticket_lookup_status": ai.get("ticket_lookup_status", "not_requested"),
+        "verified_order_id": ai.get("verified_order_id"),
+        "missing_information": ai.get("missing_information", []),
         "latency_ms": ai.get("latency_ms"),
         "issue_summary": ai.get("issue_summary", ""),
         "requested_outcome": ai.get("requested_outcome"),
