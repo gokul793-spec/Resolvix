@@ -12,3 +12,4 @@
 firebase-service-account*.json
 **/firebase-service-account*.json
 chroma_data/
+.venv/

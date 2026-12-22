@@ -1,37 +1,72 @@
-INDIA CUSTOMER SUPPORT BASELINE — RETURNS AND REFUNDS
+FICTIONAL SHOPSPHERE HACKATHON DEMO POLICY — TEST ONLY; NOT FOR PRODUCTION
+Category: returns
+Purpose: Guide general return eligibility and refund-status questions.
+Scope: Fictional ShopSphere demo purchases only; not legal requirements.
 
-Status
-This document provides general India-specific consumer-support guidance. It is not
-legal advice and is not an approved ShopSphere return policy. ShopSphere's return
-window, item exclusions, return-shipping charges, refund method, and processing times
-have not been verified. Never invent or promise those business terms.
+QUICK ANSWER — RETURN AND REFUND
+For "Can I return this?" an eligible unused product may be requested for return within
+7 days of delivery. Check product eligibility and condition. A refund is initiated
+only after the return or issue is verified and approved. Demo processing estimate:
+5–7 business days after approval. Never say a refund is completed unless the backend
+confirms completion.
 
-Consumer-protection baseline
-The Consumer Protection (E-Commerce) Rules, 2020 address goods and services that are
-defective, deficient, spurious, or not of the characteristics or features advertised
-or agreed to. For marketplace sellers, Rule 6(3) says a seller must not refuse to take
-back such goods or refuse a refund of consideration paid. Rule 6(3) also covers late
-delivery beyond the stated delivery schedule, except where the delay is due to force
-majeure. Rule 7(4) sets a corresponding requirement for inventory e-commerce entities.
-The exact rule and outcome depend on the transaction and applicable law; do not make a
-legal determination in chat.
+ELIGIBILITY
+- A customer may request a return for an eligible unused product within 7 days of
+  delivery.
+- Product eligibility and the product's condition must be checked against the actual
+  order and approved product terms. Do not assume every product is eligible or invent
+  product exclusions.
+- A return request is not a return approval or refund approval.
+- For defective, deficient, spurious, or not-as-advertised goods, do not reject a
+  customer's concern solely because the demo 7-day window has passed. Refer the case
+  for human review under the consumer-protection baseline below.
 
-Handling a request
-1. Acknowledge the customer's concern and collect only the order identifier and
-   information needed to understand the issue.
-2. Check the order, item listing, delivery status, and available return/refund records.
-3. If the customer reports one of the conditions above, or disputes eligibility, refer
-   the case to a human support agent for review. Do not reject it based solely on a
-   supposed general return window or an unverified exclusion.
-4. For change-of-mind requests or other situations not covered by the stated
-   statutory baseline, check the approved product/order terms. No universal return
-   window or automatic refund promise is configured here.
-5. Say a return or refund is approved, initiated, or completed only when the relevant
-   order/payment record confirms that exact status.
+PROCESS
+1. Ask for the order ID if needed and check the delivery date, product, and order
+   record.
+2. Ask whether the product is unused and collect only details needed to assess
+   eligibility and condition.
+3. Explain whether the demo criteria appear to apply; route unclear or disputed
+   eligibility to human support. Do not represent a preliminary check as approval.
+4. Initiate a refund only after the return or reported issue has been verified and
+   the refund has been approved in the backend.
+5. After backend approval, the fictional demo processing estimate is 5–7 business
+   days for processing to begin. This is an estimate, not a guarantee of when the
+   customer's bank or payment provider will post the funds.
+6. State that a refund was initiated or completed only when the corresponding
+   backend status confirms it. Never say a refund has been completed otherwise.
 
-Do not state a refund amount, method, return address, shipping charge, or processing
-time unless it is confirmed in an approved policy or the customer's order record.
+EXCEPTIONS
+- Product eligibility, condition, delivery date, and return/issue verification must
+  be checked; do not infer missing facts.
+- A disputed, defective, deficient, spurious, or not-as-advertised item needs human
+  review rather than an automatic denial under the demo window.
+- Do not invent return shipping charges, refund amounts, refund methods, addresses,
+  exceptions, or additional timeframes.
+
+CUSTOMER-FACING GUIDANCE AND COMMON PHRASES
+Recognize "return this," "send it back," "am I eligible for a return," "refund my
+order," "when will I get my money back," and "refund is pending." Explain the
+7-day request window for eligible unused products, check eligibility and condition,
+and describe the 5–7 business day demo estimate only after verified approval. A
+pending request is not an issued or completed refund.
+
+INDIA CONSUMER-PROTECTION BASELINE
+This baseline is general information, not legal advice, an approved ShopSphere term,
+or a determination of an individual customer's rights. The Consumer Protection
+(E-Commerce) Rules, 2020 address defective, deficient, spurious, or not-as-advertised
+goods or services. Rules 6(3) and 7(4) set requirements for marketplace sellers and
+inventory e-commerce entities respectively concerning taking back such goods and
+refunds. Applicability depends on the transaction and law. Do not use the demo return
+window or an unverified product exclusion to make a legal determination or deny a
+disputed concern; refer it for human review.
 
 Source: Consumer Protection (E-Commerce) Rules, 2020, Rules 6(3) and 7(4),
 Department of Consumer Affairs, Government of India:
 https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_0_1732704315.pdf
+
+ESCALATION
+Refer disputed eligibility, condition, delivery date, return receipt, issue
+verification, or refund status to human support. Escalate consumer-protection
+concerns for review. Never promise a refund before backend approval or claim it is
+completed without backend confirmation.

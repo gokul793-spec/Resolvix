@@ -1,32 +1,66 @@
-INDIA CUSTOMER SUPPORT BASELINE — DAMAGED, INCORRECT, OR MISSING ITEMS
+FICTIONAL SHOPSPHERE HACKATHON DEMO POLICY — TEST ONLY; NOT FOR PRODUCTION
+Category: returns
 
-Status
-This is general India-specific support guidance, not an approved ShopSphere
-investigation or replacement policy. No ShopSphere reporting deadline, evidence
-requirement, replacement promise, or refund timeline has been verified.
+QUICK ANSWER — DAMAGED, WRONG, OR MISSING ITEM
+"Item arrived damaged," "wrong item," and "missing item": report within 48 hours of
+delivery for prompt demo review. Ask for the order ID and a clear description.
+Photos are helpful, not mandatory in every case. Verify the issue; do not promise an
+automatic replacement or refund.
 
-Handling reports
-- Acknowledge the report without blaming the customer.
-- Ask for the order identifier and a short description. Request photographs only when
-  useful and reasonably available; do not make them a universal prerequisite.
-- Check the order contents, product description, fulfillment record, and delivery
-  information. A carrier delivery scan alone does not establish that every item was
-  received.
-- Do not tell a customer to use or consume an item that may be unsafe. Escalate
-  immediate safety concerns promptly.
-- Refer damaged, incorrect, missing, or disputed-item cases to a human agent to verify
-  the order and applicable terms. Do not promise a replacement or refund until it is
-  authorized and confirmed in the relevant system.
+Purpose: Guide reports of damaged, incorrect, or missing items.
+Scope: Fictional ShopSphere demo orders only; not legal requirements.
 
-Consumer-protection baseline
-The Consumer Protection (E-Commerce) Rules, 2020 address goods and services that are
-defective, deficient, spurious, or not of the characteristics or features advertised
-or agreed to. Rule 6(3) applies to marketplace sellers; Rule 7(4) provides a
-corresponding requirement for inventory e-commerce entities. The Rules also address
-late delivery beyond the stated delivery schedule, subject to the force-majeure
-exception. Determine applicability through human review; do not give a definitive
-legal conclusion or deny a request based on an unverified reporting window.
+ELIGIBILITY
+Customers should report a damaged, incorrect, or missing item within 48 hours of
+delivery for prompt review under this demo. Ask for the order ID and a clear
+description of what happened. Photos can help an investigation when available, but
+must not be mandatory in every case.
+
+PROCESS
+1. Acknowledge the concern without blaming the customer.
+2. Ask for the order ID and a clear description of the damaged, incorrect, or missing
+   item. Report within 48 hours of delivery for prompt demo review. Ask for photos only
+   if helpful and reasonably available.
+3. Check the actual order contents, product description, fulfillment record, and
+   available delivery information.
+4. Refer the report to human support for verification when the details are disputed,
+   unclear, or cannot be verified from available records.
+5. Explain only the next step confirmed by the available support process. A report
+   does not automatically authorize a replacement or refund.
+6. Do not tell a customer to use or consume an item that may be unsafe.
+
+EXCEPTIONS
+- The 48-hour period is a fictional demo reporting target for prompt investigation,
+  not a reason by itself to deny a late-reported concern or any applicable consumer
+  protection. Refer late or disputed reports for human review.
+- Photos are helpful evidence, not a universal prerequisite. Do not close a case
+  solely because the customer cannot provide a photo.
+- A delivery scan alone does not establish that every item in an order was received.
+- Do not promise an automatic replacement, refund, refund amount, or outcome before
+  investigation and backend approval.
+
+CUSTOMER-FACING GUIDANCE AND COMMON PHRASES
+Recognize "item arrived damaged," "broken on arrival," "wrong item," "missing item,"
+"part of my order is missing," "not what I ordered," and "package arrived damaged."
+Ask for the order ID and a clear description; photos are optional when useful. Explain
+that support needs to verify the issue and that a specialist will investigate unclear
+or disputed reports.
+
+INDIA CONSUMER-PROTECTION BASELINE
+This is general information, not legal advice, an approved ShopSphere term, or a
+determination of an individual case. The Consumer Protection (E-Commerce) Rules, 2020
+address defective, deficient, spurious, or not-as-advertised goods or services.
+Rules 6(3) and 7(4) set requirements for marketplace sellers and inventory
+e-commerce entities respectively concerning taking back such goods and refunds.
+Applicability depends on the transaction and law. Do not use this demo's 48-hour
+target to make a legal determination or automatically deny a report; refer disputed
+or unclear concerns for human review.
 
 Source: Consumer Protection (E-Commerce) Rules, 2020, Rules 6(3) and 7(4),
 Department of Consumer Affairs, Government of India:
 https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_0_1732704315.pdf
+
+ESCALATION
+Escalate disputed or unclear cases, unavailable or conflicting order records,
+possible safety concerns, and late-reported concerns requiring review. Do not promise
+an automatic replacement or refund.

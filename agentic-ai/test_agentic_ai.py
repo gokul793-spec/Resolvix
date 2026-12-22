@@ -86,6 +86,174 @@ class FakePolicyCollection:
 
 
 class PolicyRetrievalTests(unittest.TestCase):
+    def test_shop_sphere_demo_policy_categories_load(self):
+        chunks = PolicyRetriever()._load_chunks()
+        expected_categories = {
+            "orders/order-changes.txt": "orders",
+            "payments/payment-and-promotions.txt": "payments",
+            "returns/returns-and-refunds.txt": "returns",
+            "returns/damaged-missing-items.txt": "returns",
+            "shipping/delivery-and-tracking.txt": "shipping",
+        }
+        documents = {}
+        for _, category, chunk_text, relative_name, _, metadata in chunks:
+            if relative_name not in expected_categories:
+                continue
+            if relative_name not in documents:
+                documents[relative_name] = [category, metadata["approval_status"], []]
+            documents[relative_name][2].append(chunk_text)
+
+        self.assertEqual(
+            {name: values[0] for name, values in documents.items()},
+            expected_categories,
+        )
+        for name, (_, approval_status, document_chunks) in documents.items():
+            self.assertEqual(approval_status, "approved", name)
+            self.assertIn(
+                "FICTIONAL SHOPSPHERE HACKATHON DEMO POLICY",
+                " ".join(document_chunks),
+                name,
+            )
+
+    def test_demo_queries_retrieve_the_matching_policy_rules(self):
+        class FakeVectors:
+            def __init__(self, values):
+                self.values = values
+
+            def tolist(self):
+                return self.values
+
+        class FakeEncoder:
+            terms_by_dimension = (
+                ("cancel", "cancellation", "packed", "address change", "dispatch"),
+                ("return", "refund", "unused", "7 days", "7-day"),
+                ("payment", "duplicate", "charged twice", "money deducted", "cvv"),
+                ("damaged", "incorrect item", "missing item", "48 hours"),
+                ("tracking", "delayed", "estimated delivery", "where is my order"),
+            )
+
+            def encode(self, texts, normalize_embeddings):
+                vectors = []
+                for text in texts:
+                    lowered = text.lower()
+                    vector = [
+                        float(any(term in lowered for term in terms))
+                        for terms in self.terms_by_dimension
+                    ]
+                    magnitude = sum(value * value for value in vector) ** 0.5
+                    vectors.append(
+                        [value / magnitude for value in vector]
+                        if magnitude
+                        else [0.0] * len(vector)
+                    )
+                return FakeVectors(vectors)
+
+        cases = (
+            (
+                "cancel my order before it is packed",
+                "orders",
+                "orders/order-changes.txt",
+                "before an order is packed",
+            ),
+            (
+                "refund for an eligible unused return within 7 days",
+                "returns",
+                "returns/returns-and-refunds.txt",
+                "within 7 days",
+            ),
+            (
+                "duplicate payment charge money deducted twice",
+                "payments",
+                "payments/payment-and-promotions.txt",
+                "duplicate charges",
+            ),
+            (
+                "item arrived damaged within 48 hours",
+                "returns",
+                "returns/damaged-missing-items.txt",
+                "within 48 hours",
+            ),
+            (
+                "where is my order delayed tracking estimated delivery",
+                "shipping",
+                "shipping/delivery-and-tracking.txt",
+                "estimated delivery",
+            ),
+        )
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            retriever = PolicyRetriever(
+                persist_directory=Path(temporary_directory) / "chroma",
+                max_distance=0.55,
+            )
+            collection = FakePolicyCollection()
+            retriever._get_collection = lambda: collection
+            retriever._encoder = FakeEncoder()
+
+            for query, category, expected_document, expected_rule in cases:
+                with self.subTest(query=query):
+                    results = retriever.retrieve(query, limit=10, category=category)
+                    matching_results = [
+                        result
+                        for result in results
+                        if result.document_name == Path(expected_document).name
+                    ]
+                    self.assertTrue(matching_results, [result.document_name for result in results])
+                    self.assertIn(
+                        expected_rule,
+                        " ".join(result.content for result in matching_results).lower(),
+                    )
+                    self.assertTrue(
+                        all(result.category == category for result in results)
+                    )
+
+    def test_changed_policy_file_is_reindexed(self):
+        class FakeVectors:
+            def tolist(self):
+                return [[1.0, 0.0]]
+
+        class FakeEncoder:
+            def encode(self, texts, normalize_embeddings):
+                return FakeVectors()
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            policies = root / "policies"
+            policies.mkdir()
+            policy_path = policies / "shipping.txt"
+            policy_path.write_text("Original tracking guidance.", encoding="utf-8")
+
+            collection = FakePolicyCollection()
+            retriever = PolicyRetriever(
+                knowledge_base=policies,
+                persist_directory=root / "chroma",
+            )
+            retriever._get_collection = lambda: collection
+            retriever._encoder = FakeEncoder()
+
+            retriever.retrieve("tracking")
+            self.assertIn(
+                "Original tracking guidance.",
+                [record["document"] for record in collection.records.values()],
+            )
+
+            policy_path.write_text(
+                "Revised tracking guidance with the current carrier status and "
+                "estimated delivery details.",
+                encoding="utf-8",
+            )
+            retriever.retrieve("tracking")
+
+            indexed_documents = [
+                record["document"] for record in collection.records.values()
+            ]
+            self.assertIn(
+                "Revised tracking guidance with the current carrier status and "
+                "estimated delivery details.",
+                indexed_documents,
+            )
+            self.assertNotIn("Original tracking guidance.", indexed_documents)
+
     def test_persistent_index_returns_metadata_and_filters_irrelevant_results(self):
         class FakeVectors:
             def __init__(self, values):

@@ -1,30 +1,63 @@
-INDIA CUSTOMER SUPPORT BASELINE — SHIPPING, DELIVERY, AND TRACKING
+FICTIONAL SHOPSPHERE HACKATHON DEMO POLICY — TEST ONLY; NOT FOR PRODUCTION
+Category: shipping
+Purpose: Guide order-status, tracking, delivery-estimate, and delay questions.
+Scope: Fictional ShopSphere demo orders only. This demo guidance does not replace
+applicable consumer-protection rights.
 
-Status
-This document is general support guidance, not an approved ShopSphere shipping
-promise. ShopSphere processing times, delivery estimates, fees, carrier arrangements,
-and address-change rules have not been verified. Never invent these terms.
+ELIGIBILITY
+Shipment-specific answers must come from the customer's actual order status,
+tracking number, and estimated delivery information in the backend or carrier
+records. This document does not define a delivery promise, processing time, carrier,
+fee, or guaranteed arrival date.
 
-Shipment questions
-- Use the customer's order and carrier records as the source of truth for shipment
-  status. Distinguish an estimate or tracking scan from confirmed receipt.
-- If tracking has not updated, explain that the available record has not changed and
-  refer the case for review when needed. Do not fabricate a new delivery date.
-- For an address-change request, check the order's current fulfillment status and
-  refer it to support. Do not claim a change was made unless the order record confirms
-  it.
-- If a customer reports late, missing, or disputed delivery, acknowledge the issue,
-  check the stated delivery schedule and available tracking, and escalate it to a human
-  agent. Do not promise a refund or replacement before review and confirmation.
+PROCESS
+1. Ask for the order ID if needed, then check the actual order record and available
+   carrier tracking.
+2. Share a tracking number or estimated delivery only when it appears in the
+   verified backend record. Never invent a tracking number or delivery date.
+3. Clearly call a date an "estimated delivery" when it is an estimate. Distinguish a
+   carrier scan or delivered status from confirmed receipt by the customer.
+4. If tracking is unavailable, tell the customer that no tracking information is
+   currently available in the checked record and explain that support can check the
+   order or carrier update next.
+5. If the order is delayed, compare the actual status and estimated delivery with the
+   current tracking record. Explain what can be checked next; do not make up a new
+   delivery date or promise compensation.
+6. For a disputed delivery, missing shipment, or unavailable/conflicting record,
+   refer the case to human support for investigation.
 
-Consumer-protection baseline
-The Consumer Protection (E-Commerce) Rules, 2020 address late delivery beyond the
-stated delivery schedule. Rule 6(3) applies to marketplace sellers and Rule 7(4)
-provides a corresponding requirement for inventory e-commerce entities; the
-force-majeure exception applies to the late-delivery provision. These rules do not
-provide a ShopSphere-specific delivery estimate. Do not infer one or decide legal
-applicability in chat.
+EXCEPTIONS
+- An estimate is not a guaranteed delivery date or proof of delivery.
+- A tracking scan is not, by itself, confirmation that the customer received the
+  parcel or all items in it.
+- If the order or tracking record cannot be checked, do not guess; state the
+  limitation and refer the case for follow-up.
+- This fictional demo guidance does not override applicable consumer-protection
+  rights or establish a ShopSphere delivery schedule.
+
+CUSTOMER-FACING GUIDANCE AND COMMON PHRASES
+Recognize "where is my order," "track my package," "tracking is not working,"
+"tracking unavailable," "my order is delayed," "it hasn't arrived," "when will it
+arrive," and "marked delivered but not received." Acknowledge the concern, report
+only the status and estimated date actually found, distinguish an estimate from
+confirmed delivery, and tell the customer what record or investigation can be checked
+next.
+
+INDIA CONSUMER-PROTECTION BASELINE
+This is general information, not legal advice, an approved ShopSphere delivery
+promise, or a determination of an individual case. The Consumer Protection
+(E-Commerce) Rules, 2020 address late delivery beyond the stated delivery schedule;
+Rules 6(3) and 7(4) set requirements for marketplace sellers and inventory
+e-commerce entities respectively, with a force-majeure exception for the late
+delivery provision. These rules do not establish a ShopSphere-specific delivery
+date. Do not invent a schedule or decide legal applicability in chat; refer disputed
+concerns for human review.
 
 Source: Consumer Protection (E-Commerce) Rules, 2020, Rules 6(3) and 7(4),
 Department of Consumer Affairs, Government of India:
 https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_0_1732704315.pdf
+
+ESCALATION
+Escalate unavailable or conflicting records, delayed shipments needing investigation,
+disputed delivery, and reports that an order was marked delivered but not received.
+Never invent tracking details, delivery dates, a refund, or a replacement.
