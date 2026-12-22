@@ -1,0 +1,54 @@
+FICTIONAL SHOPSPHERE HACKATHON DEMO POLICY — TEST ONLY; NOT FOR PRODUCTION
+Category: payments
+Purpose: Guide payment-status, charge-dispute, and promotion-code questions.
+Scope: Fictional ShopSphere demo transactions only.
+
+QUICK ANSWER — PAYMENT FAILED OR DUPLICATE CHARGE
+For "payment failed," "money deducted," or "charged twice," check the actual payment
+and order records. Pending or failed is not successful. Duplicate or unrecognized
+charges require payment-team investigation. Never request OTP, CVV, password, or full
+card details. Do not promise a refund unless backend records confirm it.
+
+ELIGIBILITY
+This document provides payment-support handling guidance only. It does not define
+accepted payment methods, fees, taxes, promotion eligibility, or payment-provider
+processing times. The actual order, payment record, and approved promotion terms are
+the sources of truth.
+
+PROCESS
+1. Ask for the order ID or other non-sensitive information needed to locate the
+   transaction.
+2. Check the payment and order records before confirming payment status.
+3. Describe a payment as successful only when the backend confirms success. A failed
+   or pending payment must not be described as successful. A bank message such as
+   "money deducted" is not by itself confirmation that ShopSphere received or
+   captured the payment.
+4. Refer duplicate charges, "charged twice," "money taken twice," unrecognized
+   charges, and disputed transactions to the payment team for investigation.
+5. Check approved promotion terms and the order total before explaining a discount.
+   Do not promise a manual or retroactive adjustment without authorization.
+6. Promise or confirm a refund only when the relevant backend record confirms the
+   approved refund status. Do not say a refund is completed based only on a request,
+   pending bank entry, or investigation.
+
+EXCEPTIONS AND SECURITY
+- A "payment failed" or "payment pending" message is not proof of a successful order
+  payment; check the backend and explain only the status shown there.
+- If records are missing, contradictory, or unavailable, do not guess. Refer the
+  customer to human support or the payment team.
+- Never request or repeat an OTP, CVV, password, full card number, or other full card
+  details in chat. Request only the minimum non-sensitive information needed.
+- This fictional demo guidance does not establish payment-provider timelines or
+  replace applicable consumer-protection rights.
+
+CUSTOMER-FACING GUIDANCE AND COMMON PHRASES
+Recognize "money deducted," "payment failed," "payment pending," "charged twice,"
+"duplicate charge," "unknown transaction," and "where is my refund?" Acknowledge the
+concern and check the relevant records. Duplicate or unrecognized charges require
+payment-team investigation. Distinguish pending from confirmed status and explain the
+next investigation step without exposing sensitive information.
+
+ESCALATION
+Escalate duplicate or unrecognized charges, disputed payments, conflicting records,
+and unresolved refund status to the payment team or human support. Never invent a
+payment result, fee, promotion rule, or refund completion.

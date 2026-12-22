@@ -1,0 +1,41 @@
+FICTIONAL SHOPSPHERE HACKATHON DEMO POLICY — TEST ONLY; NOT FOR PRODUCTION
+Category: orders
+Purpose: Guide questions about cancelling an order or changing its delivery address.
+Scope: Fictional ShopSphere demo orders only.
+
+ELIGIBILITY
+- Cancellation may be requested before an order is packed.
+- An address change may be requested before dispatch, subject to the order's actual
+  fulfillment status.
+- Once an order is dispatched, changes cannot be guaranteed.
+
+PROCESS
+1. Ask for the order ID if it is not already available.
+2. Check the actual order record and current fulfillment status before describing
+   whether an action is available.
+3. Submit the requested action only through an authorized order workflow.
+4. Confirm a cancellation or change only after the backend confirms that it was
+   completed. A request or attempted update is not confirmation.
+5. If the status is packed, dispatched, unclear, or the requested action is
+   unavailable, explain what the record shows and refer the case for human review.
+
+EXCEPTIONS
+- A packed order is outside the demo cancellation window. Do not say it was cancelled.
+- A dispatched order may not be changed; do not promise a carrier reroute or other
+  outcome.
+- If the order record is unavailable or conflicts with the customer's information,
+  do not guess. Ask for clarification or escalate for investigation.
+- These fictional demo terms do not override applicable consumer-protection rights.
+
+CUSTOMER-FACING GUIDANCE AND COMMON PHRASES
+Use the verified order status and plain language. Customers may say "cancel my order,"
+"please cancel," "stop my order," "change my address," "wrong delivery address,"
+"edit my order," or "modify my purchase." Explain that cancellation is available
+before packing and address changes can be requested before dispatch, subject to the
+order status. Do not claim a change or cancellation succeeded until the order record
+confirms it.
+
+ESCALATION
+Refer packed or dispatched orders, unavailable order records, failed changes, and
+disputed status to human support. Never invent an order status, cancellation result,
+fee, processing time, or refund outcome.

@@ -1,0 +1,24 @@
+{
+  "documents": {
+    "orders/order-changes.txt": {
+      "version": "hackathon-demo-v1",
+      "approval_status": "approved"
+    },
+    "payments/payment-and-promotions.txt": {
+      "version": "hackathon-demo-v1",
+      "approval_status": "approved"
+    },
+    "returns/returns-and-refunds.txt": {
+      "version": "hackathon-demo-v1",
+      "approval_status": "approved"
+    },
+    "returns/damaged-missing-items.txt": {
+      "version": "hackathon-demo-v1",
+      "approval_status": "approved"
+    },
+    "shipping/delivery-and-tracking.txt": {
+      "version": "hackathon-demo-v1",
+      "approval_status": "approved"
+    }
+  }
+}
