@@ -5,16 +5,50 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+IssueType = Literal[
+    "order_tracking",
+    "order_cancellation",
+    "delivery_delay",
+    "returns_exchange",
+    "refund_request",
+    "payment_failure",
+    "duplicate_payment",
+    "damaged_or_incorrect_product",
+    "product_availability",
+    "warranty",
+    "general_complaint",
+    "human_support",
+    "ticket_status",
+    "general_policy",
+    "other",
+]
+
+
 class Classification(BaseModel):
     intent: str = Field(description="The customer's main reason for contacting support.")
     category: str = Field(description="The relevant ShopSphere support or policy category.")
+    issue_type: IssueType = Field(
+        description="The closest supported customer-support issue type."
+    )
+    order_lookup_required: bool = Field(
+        description=(
+            "Whether answering this specific request requires the customer's own order "
+            "record. General policy questions do not require an order lookup."
+        )
+    )
+    ticket_status_requested: bool = Field(
+        description="Whether the customer is asking about an existing support ticket."
+    )
     sentiment: Literal["positive", "neutral", "negative", "mixed"]
     priority: Literal["low", "medium", "high", "urgent"]
     confidence: float = Field(ge=0, le=1)
     issue_summary: str = Field(
         default="",
         max_length=400,
-        description="A brief, factual summary using only details the customer provided.",
+        description=(
+            "A brief, factual summary addressed to the customer in second person, "
+            "never phrased as 'the customer says'."
+        ),
     )
     requested_outcome: str | None = Field(
         default=None,
@@ -60,6 +94,7 @@ class AgentActivity(BaseModel):
     step: Literal[
         "understanding",
         "order_check",
+        "ticket_check",
         "policy_search",
         "response_review",
         "next_step",
@@ -80,6 +115,7 @@ class ComplaintResult(BaseModel):
     reply: str
     intent: str
     category: str
+    issue_type: IssueType = "other"
     sentiment: Literal["positive", "neutral", "negative", "mixed"]
     priority: Literal["low", "medium", "high", "urgent"]
     confidence: float = Field(ge=0, le=1)
@@ -94,9 +130,17 @@ class ComplaintResult(BaseModel):
         "not_found",
         "unavailable",
     ] = "not_requested"
+    ticket_lookup_status: Literal[
+        "not_requested",
+        "found",
+        "not_found",
+        "unavailable",
+    ] = "not_requested"
+    verified_order_id: str | None = None
     escalation_reasons: list[str] = Field(default_factory=list)
     issue_summary: str = ""
     requested_outcome: str | None = None
+    missing_information: list[str] = Field(default_factory=list)
     clarification_needed: bool = False
     clarification_question: str | None = None
     agent_activity: list[AgentActivity] = Field(default_factory=list)

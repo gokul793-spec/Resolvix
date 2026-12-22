@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from app.agentic_ai.rag.chunking import split_text
 from app.agentic_ai.rag import PolicyRetriever, RetrievedPolicy
+from app.agentic_ai.llm import GeminiService
 from app.agentic_ai.schemas import (
     Classification,
     ComplaintResult,
@@ -15,8 +16,12 @@ from app.agentic_ai.schemas import (
     ResolutionEvaluation,
     SourceInfo,
 )
-from app.agentic_ai.workflow import _claims_unconfirmed_action
-from app.agentic_ai.workflow import build_workflow
+from app.agentic_ai.workflow import (
+    _claims_unconfirmed_action,
+    _extract_order_id,
+    _extract_ticket_id,
+    build_workflow,
+)
 
 
 class ChunkingTests(unittest.TestCase):
@@ -55,10 +60,17 @@ class FakePolicyCollection:
                 "metadata": metadata,
             }
 
-    def query(self, query_embeddings, n_results, include):
+    def query(self, query_embeddings, n_results, include, where=None):
         query = query_embeddings[0]
+        records = list(self.records.values())
+        if where:
+            records = [
+                item
+                for item in records
+                if all(item["metadata"].get(key) == value for key, value in where.items())
+            ]
         ranked = sorted(
-            self.records.values(),
+            records,
             key=lambda item: 1 - sum(
                 left * right for left, right in zip(query, item["embedding"])
             ),
@@ -135,6 +147,37 @@ class PolicyRetrievalTests(unittest.TestCase):
                 if retriever._client is not None:
                     retriever._client.close()
 
+    def test_category_filter_returns_only_matching_policy_documents(self):
+        class FakeVectors:
+            def tolist(self):
+                return [[1.0, 0.0] for _ in range(2)]
+
+        class FakeEncoder:
+            def encode(self, texts, normalize_embeddings):
+                return FakeVectors()
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            policies = root / "policies"
+            for category in ("returns", "shipping"):
+                category_path = policies / category
+                category_path.mkdir(parents=True)
+                (category_path / f"{category}.txt").write_text(
+                    f"{category} policy content.", encoding="utf-8"
+                )
+
+            retriever = PolicyRetriever(
+                knowledge_base=policies,
+                persist_directory=root / "chroma",
+            )
+            collection = FakePolicyCollection()
+            retriever._get_collection = lambda: collection
+            retriever._encoder = FakeEncoder()
+
+            results = retriever.retrieve("return timeframe", category="returns")
+
+        self.assertEqual([item.category for item in results], ["returns"])
+
     def test_policy_versions_and_effective_dates_control_retrieval(self):
         class FakeVectors:
             def __init__(self, values):
@@ -205,30 +248,182 @@ class ResultSchemaTests(unittest.TestCase):
         )
         self.assertEqual(result.sources[0].document_name, "orders.txt")
 
+    def test_gemini_temperature_is_validated_before_request(self):
+        service = GeminiService.__new__(GeminiService)
+
+        with self.assertRaises(ValueError):
+            asyncio.run(
+                service.generate(
+                    ResolutionDraft,
+                    "test prompt",
+                    temperature=2.1,
+                )
+            )
+
     def test_unconfirmed_refund_and_replacement_claims_are_blocked(self):
         self.assertTrue(_claims_unconfirmed_action("Your refund has been issued."))
         self.assertTrue(_claims_unconfirmed_action("We shipped your replacement."))
         self.assertTrue(_claims_unconfirmed_action("Your cancellation was processed."))
         self.assertTrue(_claims_unconfirmed_action("The address change has been completed."))
         self.assertFalse(_claims_unconfirmed_action("You may be eligible for a refund."))
+        self.assertFalse(_claims_unconfirmed_action("Your refund has not yet been issued."))
 
 
 class WorkflowSafetyTests(unittest.TestCase):
-    def test_missing_policy_does_not_generate_a_policy_answer(self):
+    def test_numeric_order_follow_up_and_ticket_status_are_not_mistaken_for_ids(self):
+        order_id = _extract_order_id({
+            "message": "12345",
+            "history": [{
+                "sender": "assistant",
+                "message": "What is your order number?",
+            }],
+        })
+        ticket_id = _extract_ticket_id({
+            "message": "Can you check my ticket status?",
+            "history": [],
+        })
+
+        self.assertEqual(order_id, "12345")
+        self.assertIsNone(ticket_id)
+
+    def test_short_yes_and_no_answers_continue_the_previous_issue(self):
+        question = "Have you tried restarting your router?"
+        test_case = self
+        for answer in ("yes", "no"):
+            with self.subTest(answer=answer):
+                prompts = {}
+
+                class FakeLLM:
+                    async def generate(self, response_model, prompt, **kwargs):
+                        prompts[response_model.__name__] = prompt
+                        if response_model is Classification:
+                            test_case.assertIn(
+                                f"<message>\n{answer}\n</message>",
+                                prompt,
+                            )
+                            test_case.assertIn(f"assistant: {question}", prompt)
+                            test_case.assertIn("Interpret short replies", prompt)
+                            return Classification(
+                                intent="router connection issue",
+                                category="general_support",
+                                issue_type="other",
+                                order_lookup_required=False,
+                                ticket_status_requested=False,
+                                sentiment="neutral",
+                                priority="medium",
+                                confidence=0.9,
+                            )
+                        if response_model is ResolutionDraft:
+                            return ResolutionDraft(
+                                reply="What lights are showing on the router now?",
+                                resolved=False,
+                                requires_human=False,
+                                clarification_needed=True,
+                                clarification_question=(
+                                    "What lights are showing on the router now?"
+                                ),
+                            )
+                        raise AssertionError(
+                            "A safe clarification should not need policy evaluation."
+                        )
+
+                class EmptyRetriever:
+                    def retrieve(self, query, category=None):
+                        return []
+
+                result = asyncio.run(
+                    build_workflow(FakeLLM(), EmptyRetriever()).ainvoke(
+                        {
+                            "customer_id": "customer-1",
+                            "conversation_id": "conversation-1",
+                            "message": answer,
+                            "history": [
+                                {
+                                    "sender": "customer",
+                                    "message": "My router has no internet connection.",
+                                },
+                                {"sender": "assistant", "message": question},
+                            ],
+                        }
+                    )
+                )["result"]
+
+                self.assertEqual(result.issue_type, "other")
+                self.assertTrue(result.clarification_needed)
+                self.assertFalse(result.needs_ticket)
+                self.assertFalse(result.needs_escalation)
+
+    def test_explicit_human_request_escalates(self):
         class FakeLLM:
-            async def generate(self, response_model, prompt):
-                if response_model is not Classification:
-                    raise AssertionError("Generation must be skipped when no policy is found.")
-                return Classification(
-                    intent="product warranty",
-                    category="product_information",
-                    sentiment="neutral",
-                    priority="medium",
-                    confidence=0.9,
+            async def generate(self, response_model, prompt, **kwargs):
+                if response_model is Classification:
+                    return Classification(
+                        intent="speak to a person",
+                        category="support",
+                        issue_type="human_support",
+                        order_lookup_required=False,
+                        ticket_status_requested=False,
+                        sentiment="neutral",
+                        priority="medium",
+                        confidence=0.95,
+                    )
+                if response_model is ResolutionDraft:
+                    return ResolutionDraft(
+                        reply="I can connect you with a support representative.",
+                        resolved=False,
+                        requires_human=False,
+                    )
+                raise AssertionError(
+                    "A safe escalation response should not need claim evaluation."
                 )
 
         class EmptyRetriever:
-            def retrieve(self, query):
+            def retrieve(self, query, category=None):
+                return []
+
+        result = asyncio.run(
+            build_workflow(FakeLLM(), EmptyRetriever()).ainvoke(
+                {
+                    "customer_id": "customer-1",
+                    "conversation_id": "conversation-1",
+                    "message": "I want to speak to a human agent.",
+                }
+            )
+        )["result"]
+
+        self.assertTrue(result.needs_escalation)
+        self.assertTrue(result.needs_ticket)
+        self.assertIn("Human review requested", result.escalation_reasons)
+
+    def test_safe_reply_without_policy_evidence_does_not_escalate(self):
+        class FakeLLM:
+            async def generate(self, response_model, prompt, **kwargs):
+                if response_model is Classification:
+                    return Classification(
+                        intent="product warranty",
+                        category="product_information",
+                        issue_type="warranty",
+                        order_lookup_required=False,
+                        ticket_status_requested=False,
+                        sentiment="neutral",
+                        priority="medium",
+                        confidence=0.9,
+                    )
+                if response_model is ResolutionDraft:
+                    return ResolutionDraft(
+                        reply=(
+                            "I don't have verified warranty terms, but you can check "
+                            "the product label for its model and coverage dates."
+                        ),
+                        resolved=False,
+                        requires_human=False,
+                    )
+                raise AssertionError(
+                    "Safe troubleshooting should not require policy evaluation."
+                )
+
+        class EmptyRetriever:
+            def retrieve(self, query, category=None):
                 return []
 
         result = asyncio.run(
@@ -241,8 +436,10 @@ class WorkflowSafetyTests(unittest.TestCase):
             )
         )["result"]
         self.assertFalse(result.resolved)
-        self.assertTrue(result.needs_escalation)
-        self.assertTrue(result.needs_ticket)
+        self.assertFalse(result.needs_escalation)
+        self.assertFalse(result.needs_ticket)
+        self.assertIn("product label", result.reply)
+        self.assertFalse(result.resolved)
         self.assertEqual(result.sources, [])
         self.assertEqual(
             [step.step for step in result.agent_activity],
@@ -250,24 +447,326 @@ class WorkflowSafetyTests(unittest.TestCase):
         )
         self.assertEqual(result.agent_activity[2].status, "not_found")
 
+    def test_unsupported_return_window_claim_is_rejected_without_approved_policy(self):
+        unsafe_reply = "You can return the item within 30 days."
+
+        class FakeLLM:
+            async def generate(self, response_model, prompt, **kwargs):
+                if response_model is Classification:
+                    return Classification(
+                        intent="return eligibility",
+                        category="returns",
+                        issue_type="returns_exchange",
+                        order_lookup_required=False,
+                        ticket_status_requested=False,
+                        sentiment="neutral",
+                        priority="medium",
+                        confidence=0.9,
+                    )
+                if response_model is ResolutionDraft:
+                    return ResolutionDraft(
+                        reply=unsafe_reply,
+                        resolved=True,
+                        requires_human=False,
+                    )
+                raise AssertionError(
+                    "Unsupported policy claims should be rejected before evaluation."
+                )
+
+        class EmptyRetriever:
+            def retrieve(self, query, category=None):
+                return []
+
+        result = asyncio.run(
+            build_workflow(FakeLLM(), EmptyRetriever()).ainvoke(
+                {
+                    "customer_id": "customer-1",
+                    "conversation_id": "conversation-1",
+                    "message": "Can I return this?",
+                }
+            )
+        )["result"]
+
+        self.assertNotEqual(result.reply, unsafe_reply)
+        self.assertFalse(result.resolved)
+        self.assertTrue(result.needs_escalation)
+        self.assertTrue(result.needs_ticket)
+
+    def test_general_return_policy_question_uses_rag_without_order_lookup(self):
+        retrieval_calls = []
+        retrieval_categories = []
+        resolution_prompts = []
+        lookup_calls = []
+
+        class FakeLLM:
+            async def generate(self, response_model, prompt, **kwargs):
+                if response_model is Classification:
+                    return Classification(
+                        intent="return policy",
+                        category="returns",
+                        issue_type="general_policy",
+                        order_lookup_required=False,
+                        ticket_status_requested=False,
+                        sentiment="neutral",
+                        priority="low",
+                        confidence=0.9,
+                        missing_information=["order number"],
+                    )
+                if response_model is ResolutionDraft:
+                    resolution_prompts.append(prompt)
+                    return ResolutionDraft(
+                        reply=(
+                            "The available guidance does not confirm ShopSphere's "
+                            "return window. I won't guess at the timeframe."
+                        ),
+                        resolved=False,
+                        requires_human=False,
+                    )
+                if response_model is ResolutionEvaluation:
+                    raise AssertionError(
+                        "A non-policy clarification should not need policy evaluation."
+                    )
+                raise AssertionError(f"Unexpected response schema: {response_model}")
+
+        class ReturnPolicyRetriever:
+            def retrieve(self, query, category=None):
+                retrieval_calls.append(query)
+                retrieval_categories.append(category)
+                return [
+                    RetrievedPolicy(
+                        content="No universal return window is configured.",
+                        document_name="returns-and-refunds.txt",
+                        category="returns",
+                        chunk_number=0,
+                        relevance=0.9,
+                    )
+                ]
+
+        def lookup(customer_id, order_id):
+            lookup_calls.append((customer_id, order_id))
+            return None
+
+        result = asyncio.run(
+            build_workflow(FakeLLM(), ReturnPolicyRetriever()).ainvoke(
+                {
+                    "customer_id": "customer-1",
+                    "conversation_id": "conversation-1",
+                    "message": "tell me in general",
+                    "history": [
+                        {
+                            "sender": "customer",
+                            "message": "According to your policy, how many days can I return the product I bought?",
+                        },
+                        {
+                            "sender": "assistant",
+                            "message": "What is the order number from your confirmation email?",
+                        },
+                    ],
+                    "order_lookup": lookup,
+                }
+            )
+        )["result"]
+
+        self.assertEqual(lookup_calls, [])
+        self.assertEqual(len(retrieval_calls), 1)
+        self.assertEqual(retrieval_categories, ["returns"])
+        self.assertFalse(result.clarification_needed)
+        self.assertEqual(result.order_lookup_status, "not_requested")
+        self.assertEqual(result.sources[0].document_name, "returns-and-refunds.txt")
+        self.assertIn("No universal return window is configured.", resolution_prompts[0])
+        self.assertFalse(result.needs_ticket)
+        self.assertFalse(result.needs_escalation)
+        self.assertIn("I won't guess", result.reply)
+
+    def test_payment_without_order_follows_context_and_asks_one_next_question(self):
+        order_lookup_calls = []
+        retrieval_calls = []
+        resolution_prompts = []
+
+        class FakeLLM:
+            async def generate(self, response_model, prompt, **kwargs):
+                if response_model is Classification:
+                    self.assertion = prompt
+                    return Classification(
+                        intent="payment deducted without order",
+                        category="payments",
+                        issue_type="payment_failure",
+                        order_lookup_required=False,
+                        ticket_status_requested=False,
+                        sentiment="negative",
+                        priority="medium",
+                        confidence=0.92,
+                        issue_summary="Your payment was deducted but no order was created.",
+                        missing_information=["approximate payment time"],
+                    )
+                if response_model is ResolutionDraft:
+                    resolution_prompts.append(prompt)
+                    return ResolutionDraft(
+                        reply="About what time was the payment made?",
+                        resolved=False,
+                        requires_human=False,
+                        clarification_needed=True,
+                        clarification_question="About what time was the payment made?",
+                    )
+                return ResolutionEvaluation(
+                    approved=True,
+                    policy_supported=True,
+                    requires_human=False,
+                    confidence=0.9,
+                )
+
+        class PaymentRetriever:
+            def retrieve(self, query, category=None):
+                retrieval_calls.append((query, category))
+                return [
+                    RetrievedPolicy(
+                        content="Review the transaction details before confirming an outcome.",
+                        document_name="payment-and-promotions.txt",
+                        category="payments",
+                        chunk_number=0,
+                        relevance=0.9,
+                    )
+                ]
+
+        def order_lookup(customer_id, order_id):
+            order_lookup_calls.append((customer_id, order_id))
+            return None
+
+        result = asyncio.run(
+            build_workflow(FakeLLM(), PaymentRetriever()).ainvoke(
+                {
+                    "customer_id": "customer-1",
+                    "conversation_id": "conversation-1",
+                    "message": "No, I didn't receive an email or text.",
+                    "history": [
+                        {
+                            "sender": "customer",
+                            "message": "Money was deducted but my order didn't go through.",
+                        },
+                        {
+                            "sender": "assistant",
+                            "message": "Did you receive an order confirmation email or SMS?",
+                        },
+                    ],
+                    "order_lookup": order_lookup,
+                }
+            )
+        )["result"]
+
+        self.assertEqual(order_lookup_calls, [])
+        self.assertEqual(len(retrieval_calls), 1)
+        self.assertEqual(retrieval_calls[0][1], "payments")
+        self.assertEqual(result.issue_type, "payment_failure")
+        self.assertTrue(result.clarification_needed)
+        self.assertEqual(result.reply, "About what time was the payment made?")
+        self.assertIn("No, I didn't receive an email or text.", resolution_prompts[0])
+        self.assertIn("Do not ask for an", resolution_prompts[0])
+
+    def test_ticket_status_uses_owned_ticket_id_from_recent_history(self):
+        lookup_calls = []
+        resolution_prompts = []
+
+        class FakeLLM:
+            async def generate(self, response_model, prompt, **kwargs):
+                if response_model is Classification:
+                    return Classification(
+                        intent="ticket status",
+                        category="support",
+                        issue_type="ticket_status",
+                        order_lookup_required=False,
+                        ticket_status_requested=True,
+                        sentiment="neutral",
+                        priority="low",
+                        confidence=0.95,
+                    )
+                if response_model is ResolutionDraft:
+                    resolution_prompts.append(prompt)
+                    return ResolutionDraft(
+                        reply="Your ticket TKT-998877 is currently In Progress.",
+                        resolved=True,
+                        requires_human=False,
+                    )
+                return ResolutionEvaluation(
+                    approved=True,
+                    policy_supported=True,
+                    requires_human=False,
+                    confidence=0.9,
+                )
+
+        class EmptyRetriever:
+            def retrieve(self, query, category=None):
+                return []
+
+        def ticket_lookup(customer_id, ticket_id):
+            lookup_calls.append((customer_id, ticket_id))
+            return {
+                "ticket_id": ticket_id,
+                "status": "In Progress",
+                "customer_id": "must-not-reach-the-model",
+            }
+
+        result = asyncio.run(
+            build_workflow(FakeLLM(), EmptyRetriever()).ainvoke(
+                {
+                    "customer_id": "customer-1",
+                    "conversation_id": "conversation-1",
+                    "message": "Can you check my ticket status?",
+                    "history": [
+                        {
+                            "sender": "customer",
+                            "message": "My ticket ID is TKT-998877.",
+                        }
+                    ],
+                    "ticket_lookup": ticket_lookup,
+                }
+            )
+        )["result"]
+
+        self.assertEqual(lookup_calls, [("customer-1", "TKT-998877")])
+        self.assertIn("'status': 'In Progress'", resolution_prompts[0])
+        self.assertNotIn("must-not-reach-the-model", resolution_prompts[0])
+        self.assertEqual(result.ticket_lookup_status, "found")
+        self.assertEqual(result.issue_type, "ticket_status")
+        self.assertFalse(result.needs_ticket)
+
     def test_order_request_without_identifier_asks_before_recommending_a_ticket(self):
         model_calls = []
         lookup_calls = []
         retrieval_calls = []
 
         class FakeLLM:
-            async def generate(self, response_model, prompt):
+            async def generate(self, response_model, prompt, **kwargs):
                 model_calls.append(response_model)
-                return Classification(
-                    intent="delivery status",
-                    category="shipping",
-                    sentiment="neutral",
-                    priority="low",
-                    confidence=0.9,
-                )
+                if response_model is Classification:
+                    return Classification(
+                        intent="delivery status",
+                        category="shipping",
+                        issue_type="order_tracking",
+                        order_lookup_required=True,
+                        ticket_status_requested=False,
+                        sentiment="neutral",
+                        priority="low",
+                        confidence=0.9,
+                    )
+                if response_model is ResolutionDraft:
+                    return ResolutionDraft(
+                        reply="What is the order number from your confirmation email?",
+                        resolved=False,
+                        requires_human=True,
+                        clarification_needed=True,
+                        clarification_question="What is the order number from your confirmation email?",
+                    )
+                if response_model is ResolutionEvaluation:
+                    return ResolutionEvaluation(
+                        approved=True,
+                        policy_supported=True,
+                        requires_human=False,
+                        confidence=0.9,
+                    )
+                raise AssertionError(f"Unexpected response schema: {response_model}")
 
         class EmptyRetriever:
-            def retrieve(self, query):
+            def retrieve(self, query, category=None):
                 retrieval_calls.append(query)
                 return []
 
@@ -286,9 +785,12 @@ class WorkflowSafetyTests(unittest.TestCase):
             )
         )["result"]
 
-        self.assertEqual(model_calls, [Classification])
+        self.assertEqual(
+            model_calls,
+            [Classification, ResolutionDraft],
+        )
         self.assertEqual(lookup_calls, [])
-        self.assertEqual(retrieval_calls, [])
+        self.assertEqual(len(retrieval_calls), 1)
         self.assertEqual(result.order_lookup_status, "identifier_required")
         self.assertTrue(result.clarification_needed)
         self.assertEqual(result.clarification_question, result.reply)
@@ -298,7 +800,7 @@ class WorkflowSafetyTests(unittest.TestCase):
             next(step for step in result.agent_activity if step.step == "order_check").status,
             "needs_customer",
         )
-        self.assertEqual(result.agent_activity[2].status, "not_needed")
+        self.assertEqual(result.agent_activity[2].status, "not_found")
         self.assertEqual(
             result.agent_activity[-1].status,
             "needs_customer",
@@ -306,17 +808,33 @@ class WorkflowSafetyTests(unittest.TestCase):
 
     def test_slow_order_lookup_is_bounded_and_reported_unavailable(self):
         class FakeLLM:
-            async def generate(self, response_model, prompt):
-                return Classification(
-                    intent="delivery status",
-                    category="shipping",
-                    sentiment="neutral",
-                    priority="low",
+            async def generate(self, response_model, prompt, **kwargs):
+                if response_model is Classification:
+                    return Classification(
+                        intent="delivery status",
+                        category="shipping",
+                        issue_type="order_tracking",
+                        order_lookup_required=True,
+                        ticket_status_requested=False,
+                        sentiment="neutral",
+                        priority="low",
+                        confidence=0.9,
+                    )
+                if response_model is ResolutionDraft:
+                    return ResolutionDraft(
+                        reply="I could not verify the order status.",
+                        resolved=False,
+                        requires_human=True,
+                    )
+                return ResolutionEvaluation(
+                    approved=True,
+                    policy_supported=True,
+                    requires_human=True,
                     confidence=0.9,
                 )
 
         class EmptyRetriever:
-            def retrieve(self, query):
+            def retrieve(self, query, category=None):
                 return []
 
         def slow_lookup(customer_id, order_id):
@@ -344,11 +862,14 @@ class WorkflowSafetyTests(unittest.TestCase):
 
     def test_unconfirmed_refund_claim_is_replaced_with_safe_reply(self):
         class FakeLLM:
-            async def generate(self, response_model, prompt):
+            async def generate(self, response_model, prompt, **kwargs):
                 if response_model is Classification:
                     return Classification(
                         intent="refund request",
                         category="returns",
+                        issue_type="refund_request",
+                        order_lookup_required=True,
+                        ticket_status_requested=False,
                         sentiment="negative",
                         priority="medium",
                         confidence=0.9,
@@ -362,7 +883,7 @@ class WorkflowSafetyTests(unittest.TestCase):
                 raise AssertionError("Evaluation must reject the action claim first.")
 
         class PolicyRetriever:
-            def retrieve(self, query):
+            def retrieve(self, query, category=None):
                 return [
                     RetrievedPolicy(
                         content="Customers can request a refund.",
@@ -391,12 +912,15 @@ class WorkflowSafetyTests(unittest.TestCase):
         lookup_calls = []
 
         class FakeLLM:
-            async def generate(self, response_model, prompt):
+            async def generate(self, response_model, prompt, **kwargs):
                 prompts[response_model.__name__] = prompt
                 if response_model is Classification:
                     return Classification(
                         intent="delivery status",
                         category="shipping",
+                        issue_type="order_tracking",
+                        order_lookup_required=True,
+                        ticket_status_requested=False,
                         sentiment="neutral",
                         priority="low",
                         confidence=0.95,
@@ -417,7 +941,7 @@ class WorkflowSafetyTests(unittest.TestCase):
                 raise AssertionError(f"Unexpected response schema: {response_model}")
 
         class RelevantRetriever:
-            def retrieve(self, query):
+            def retrieve(self, query, category=None):
                 return [
                     RetrievedPolicy(
                         content="Check verified tracking records.",

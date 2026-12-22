@@ -22,7 +22,16 @@ class GeminiService:
         self._client = genai.Client(api_key=api_key)
         self._model = model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
-    async def generate(self, response_model: type[ModelT], prompt: str) -> ModelT:
+    async def generate(
+        self,
+        response_model: type[ModelT],
+        prompt: str,
+        *,
+        temperature: float = 0.2,
+    ) -> ModelT:
+        if not 0.0 <= temperature <= 2.0:
+            raise ValueError("temperature must be between 0 and 2.")
+
         from google.genai import types
 
         response = await self._client.aio.models.generate_content(
@@ -31,7 +40,7 @@ class GeminiService:
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=response_model,
-                temperature=0.2,
+                temperature=temperature,
             ),
         )
         parsed = response.parsed

@@ -226,7 +226,13 @@ class PolicyRetriever:
         self._indexed_signature = signature
         logger.info("Indexed %d policy chunks from %s", len(chunks), self.knowledge_base)
 
-    def retrieve(self, query: str, limit: int = 5) -> list[RetrievedPolicy]:
+    def retrieve(
+        self,
+        query: str,
+        limit: int = 5,
+        *,
+        category: str | None = None,
+    ) -> list[RetrievedPolicy]:
         if limit <= 0:
             raise ValueError("limit must be greater than zero.")
         if not query.strip():
@@ -237,10 +243,15 @@ class PolicyRetriever:
             logger.info("No policy chunks are available for retrieval.")
             return []
 
+        query_options = {
+            "query_embeddings": self._embed([query]),
+            "n_results": min(limit, collection.count()),
+            "include": ["documents", "metadatas", "distances"],
+        }
+        if category:
+            query_options["where"] = {"category": category}
         results = collection.query(
-            query_embeddings=self._embed([query]),
-            n_results=min(limit, collection.count()),
-            include=["documents", "metadatas", "distances"],
+            **query_options,
         )
         relevant: list[RetrievedPolicy] = []
         for content, metadata, distance in zip(

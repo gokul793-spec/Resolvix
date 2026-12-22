@@ -19,6 +19,9 @@ async def process_complaint(
     *,
     history: list[dict[str, str]] | None = None,
     order_lookup: Callable[[str, str], dict[str, object] | None] | None = None,
+    ticket_lookup: Callable[
+        [str, str | None], dict[str, object] | None
+    ] | None = None,
     api_key: str | None = None,
     model: str | None = None,
 ) -> ComplaintResult:
@@ -40,6 +43,7 @@ async def process_complaint(
             "message": message,
             "history": history or [],
             "order_lookup": order_lookup,
+            "ticket_lookup": ticket_lookup,
         }
     )
     return ComplaintResult.model_validate(state["result"])
